@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b3f">
+<meta name="robots" content="noindex">
+<title>Leafy – Plant Care</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪴%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f3f6ef; --card:#ffffff; --ink:#1e2b20; --muted:#667a6a; --line:#dfe7d9;
+  --green:#2f6b3f; --green2:#4f9a5f; --leaf:#e3f0dc; --warn:#c0562b; --warnbg:#fbe9df; --amber:#b7791f;
+  --shadow:0 1px 3px rgba(30,60,35,.10),0 4px 14px rgba(30,60,35,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121a14;--card:#1c271f;--ink:#e6efe4;--muted:#93a897;--line:#2c3b2f;--green:#6fbf84;--green2:#4f9a5f;--leaf:#243a29;--warn:#f08a5d;--warnbg:#3a2419;--amber:#e3b25a;--shadow:none}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+@media (prefers-color-scheme:dark){header{background:#1f4a2c}}
+header .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{margin:0;font-size:1.25rem;font-weight:700}
+header .date{font-size:.85rem;opacity:.9}
+.chip{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:.78rem;white-space:nowrap}
+main{padding:14px;max-width:640px;margin:0 auto}
+h2{font-size:1rem;margin:22px 2px 8px;color:var(--green);display:flex;align-items:center;gap:8px}
+h2:first-child{margin-top:4px}
+.count{background:var(--green);color:#fff;border-radius:99px;font-size:.75rem;padding:1px 8px}
+@media (prefers-color-scheme:dark){.count{color:#10200f}}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px;margin-bottom:10px;border:1px solid var(--line)}
+.card.empty{text-align:center;color:var(--muted);padding:22px}
+.fact{background:linear-gradient(135deg,var(--leaf),var(--card));}
+.fact .lab{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--green);font-weight:700}
+.fact p{margin:6px 0 8px;font-size:1rem}
+.task{display:flex;gap:12px;align-items:flex-start}
+.task.overdue{border-left:5px solid var(--warn)}
+.task.today{border-left:5px solid var(--green2)}
+.thumb{width:52px;height:52px;border-radius:14px;background:var(--leaf);display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex:none;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.grow{flex:1;min-width:0}
+.name{font-weight:650}
+.sub{color:var(--muted);font-size:.85rem}
+.status-over{color:var(--warn);font-weight:600}
+.status-today{color:var(--green);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.92rem;font-weight:600;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#0f2013}}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--warn);border-color:var(--warn);background:transparent}
+.btn.small{padding:6px 10px;font-size:.82rem}
+.btn:active{transform:scale(.97)}
+.mini{display:flex;gap:12px;align-items:center;cursor:pointer}
+.mini .thumb{width:42px;height:42px;font-size:1.3rem;border-radius:12px}
+.tab-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--muted);padding:9px 0 8px;font-size:.72rem;font-family:inherit;cursor:pointer}
+nav button .ic{display:block;font-size:1.35rem}
+nav button.on{color:var(--green);font-weight:700}
+#sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;transform:translateY(100%);visibility:hidden;transition:transform .25s ease,visibility .25s}
+#sheet.open{transform:none;visibility:visible}
+#sheetBar{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+#sheetBody{padding:14px;max-width:640px;margin:0 auto;padding-bottom:60px}
+.hero{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.hero .thumb{width:84px;height:84px;font-size:2.6rem;border-radius:20px}
+.hero h3{margin:0;font-size:1.3rem}
+.tag{display:inline-block;background:var(--leaf);color:var(--green);border-radius:99px;font-size:.75rem;padding:2px 9px;margin:4px 4px 0 0;font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.92rem}
+.kv b{color:var(--green);white-space:nowrap}
+ul.tips{margin:6px 0 0;padding-left:20px}
+ul.tips li{margin:4px 0}
+.gallery{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.gallery figure{margin:0;flex:none;text-align:center;font-size:.72rem;color:var(--muted)}
+.gallery img{height:110px;width:auto;border-radius:12px;display:block}
+.logrow{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.logrow:last-child{border-bottom:0}
+.logrow .d{color:var(--muted);font-size:.78rem}
+label{display:block;font-size:.82rem;font-weight:650;color:var(--green);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:74px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:.78rem;color:var(--muted);margin-top:3px}
+.inline{display:flex;gap:8px}
+.inline input{flex:1}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;background:#24352a;color:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:616px;margin:auto;transform:translateY(30px);opacity:0;pointer-events:none;transition:.25s}
+#toast.show{transform:none;opacity:1;pointer-events:auto}
+#toast button{background:none;border:0;color:#9be3ae;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit}
+.day{font-weight:700;color:var(--green);font-size:.85rem;margin:16px 2px 4px}
+a{color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div><h1>🪴 Leafy</h1><div class="date" id="hDate"></div></div>
+    <span class="chip" id="hSeason"></span>
+  </div>
+</header>
+<main id="view"></main>
+
+<nav>
+  <button data-a="tab" data-t="today" id="n-today"><span class="ic">📅</span>Today</button>
+  <button data-a="tab" data-t="plants" id="n-plants"><span class="ic">🌿</span>Plants</button>
+  <button data-a="tab" data-t="log" id="n-log"><span class="ic">📖</span>Log</button>
+  <button data-a="tab" data-t="settings" id="n-settings"><span class="ic">⚙️</span>Settings</button>
+</nav>
+
+<div id="sheet" aria-hidden="true">
+  <div id="sheetBar"><button class="btn small" data-a="closeSheet">← Back</button><span class="sub" id="sheetTitle"></span></div>
+  <div id="sheetBody"></div>
+</div>
+<div id="toast"><span id="toastMsg"></span><button id="toastUndo" data-a="undo" style="display:none">Undo</button></div>
+<input type="file" id="photoIn" accept="image/*" style="display:none">
+<input type="file" id="importIn" accept="application/json,.json" style="display:none">
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Species knowledge base ---------- */
+var SP = {
+  rubber:{name:'Rubber tree',latin:'Ficus elastica',emoji:'🌳',sum:8,win:16,fert:28,
+    light:'Bright, indirect light. Tolerates some gentle morning sun.',
+    water:'Water thoroughly when the top 3–5 cm of soil are dry. Never leave it standing in water.',
+    humidity:'Normal room humidity is fine.',temp:'16–27 °C. Avoid cold drafts and sudden moves.',
+    pets:'Sap is irritating and toxic to pets – wear gloves when pruning.',
+    tips:['Wipe the big leaves with a damp cloth every few weeks so they can catch more light.','Dropping leaves is usually caused by overwatering, a draft or a sudden change of place.','Turn the pot a quarter turn from time to time so it grows evenly.']},
+  adansonii:{name:'Monstera adansonii',latin:'Monstera adansonii',emoji:'🧀',sum:6,win:12,fert:28,
+    light:'Bright, indirect light. Direct sun scorches the thin leaves.',
+    water:'Keep lightly moist, but let the top 2–3 cm dry out between waterings.',
+    humidity:'Likes higher humidity (about 50% or more). Crispy leaf edges mean the air is too dry.',temp:'18–28 °C.',
+    pets:'Toxic to cats and dogs if chewed.',
+    tips:['Give it a moss pole or trellis – it is a natural climber and gets bigger leaves when supported.','Cut back leggy vines just above a node to make it bushier.','Heating air in winter dries it out: keep it away from radiators.']},
+  begonia:{name:'Angel wing begonia',latin:'Begonia maculata',emoji:'🪽',sum:6,win:11,fert:21,
+    light:'Bright, indirect light. Protect from strong midday sun.',
+    water:'Water when the top 2–3 cm are dry. Hates soggy soil and wet leaves.',
+    humidity:'Prefers 50%+. Use a pebble tray or humidifier. Do not mist the leaves (spots and mildew).',temp:'18–26 °C. Avoid drafts.',
+    pets:'Toxic to pets if eaten.',
+    tips:['Pinch or prune the tips regularly to keep it bushy – it can get tall and floppy.','If your tap water is hard, rainwater or filtered water is gentler.','Water the soil, not the leaves, and give it room for air circulation.']},
+  albo:{name:'Monstera deliciosa albo variegata',latin:'Monstera deliciosa var. albo-variegata',emoji:'🤍',sum:8,win:15,fert:28,
+    light:'Very bright, indirect light. Variegated leaves have less chlorophyll, so they need more light to grow.',
+    water:'Water when the top 4–5 cm are dry. Variegated plants rot more easily, so avoid soggy soil.',
+    humidity:'Likes 50–60%, copes with normal rooms.',temp:'18–28 °C.',
+    pets:'Toxic to pets if chewed.',
+    tips:['Cuttings only root from a node (the bump on the stem where a leaf and aerial root grow).','Fully white leaves cannot photosynthesize – ensure the plant keeps enough green leaves.','Wait to fertilize a cutting until it has a healthy root system and new growth.']},
+  avocado:{name:'Avocado',latin:'Persea americana',emoji:'🥑',sum:6,win:10,fert:28,
+    light:'As much bright light as you can give, even some direct sun.',
+    water:'Water when the top 3–4 cm are dry. Needs good drainage – soggy roots are the main enemy.',
+    humidity:'Normal room humidity.',temp:'18–25 °C. Keep away from frost and cold windows.',
+    pets:'Leaves and pit are toxic to many pets.',
+    tips:['Pinch the top when the seedling is about 20–30 cm tall to encourage branching.','Seedlings can get leggy fast – the brighter the spot, the sturdier the stem.','Indoor avocados rarely fruit, but they make attractive plants.']},
+  pothos:{name:'Pothos',latin:'Epipremnum aureum',emoji:'🍃',sum:8,win:14,fert:28,light:'Medium to bright, indirect light.',water:'Water when the top 3–4 cm are dry.',humidity:'Normal room humidity.',temp:'16–28 °C.',pets:'Toxic to pets.',tips:['Very forgiving – droopy leaves usually mean thirst.']},
+  monstera:{name:'Monstera deliciosa',latin:'Monstera deliciosa',emoji:'🌿',sum:7,win:14,fert:28,light:'Bright, indirect light.',water:'Water when the top 4–5 cm are dry.',humidity:'Normal to slightly higher humidity.',temp:'18–28 °C.',pets:'Toxic to pets.',tips:['Give it a moss pole to climb for bigger, more split leaves.']},
+  snake:{name:'Snake plant',latin:'Dracaena trifasciata',emoji:'🐍',sum:14,win:28,fert:42,light:'Anything from low to bright light.',water:'Let the soil dry out almost completely between waterings.',humidity:'Normal.',temp:'15–30 °C.',pets:'Mildly toxic to pets.',tips:['Overwatering is the only real way to kill it.']},
+  zz:{name:'ZZ plant',latin:'Zamioculcas zamiifolia',emoji:'🪴',sum:14,win:28,fert:42,light:'Low to bright, indirect light.',water:'Let the soil dry out completely between waterings.',humidity:'Normal.',temp:'16–28 °C.',pets:'Toxic to pets.',tips:['Stores water in its thick rhizomes, so it forgives forgetfulness.']},
+  peace:{name:'Peace lily',latin:'Spathiphyllum',emoji:'🕊️',sum:6,win:9,fert:28,light:'Medium, indirect light.',water:'Keep evenly moist. It droops visibly when thirsty.',humidity:'Likes higher humidity.',temp:'18–26 °C.',pets:'Toxic to pets.',tips:['Brown tips often mean dry air or hard water.']},
+  spider:{name:'Spider plant',latin:'Chlorophytum comosum',emoji:'🕷️',sum:7,win:12,fert:28,light:'Bright, indirect light.',water:'Water when the top 2–3 cm are dry.',humidity:'Normal.',temp:'15–27 °C.',pets:'Pet-safe.',tips:['The baby plantlets can be rooted in water or soil.']},
+  fiddle:{name:'Fiddle-leaf fig',latin:'Ficus lyrata',emoji:'🎻',sum:8,win:14,fert:28,light:'Bright, indirect light.',water:'Water when the top 4–5 cm are dry.',humidity:'Prefers moderate humidity.',temp:'16–27 °C.',pets:'Toxic to pets.',tips:['Dislikes being moved – pick a spot and keep it.']},
+  custom:{name:'Other plant',latin:'',emoji:'🌱',sum:7,win:14,fert:0,light:'Check the plant tag for light needs.',water:'Set your own watering interval in the plant settings.',humidity:'—',temp:'—',pets:'',tips:[]}
+};
+var SP_ORDER=['rubber','adansonii','begonia','albo','avocado','pothos','monstera','snake','zz','peace','spider','fiddle','custom'];
+
+var MODES={
+  soil:{label:'In soil',action:'Water',done:'Watered',icon:'💧'},
+  water:{label:'Rooting in water',action:'Change water',done:'Water changed',icon:'🫙'},
+  paper:{label:'Germinating in damp paper towel',action:'Moisten towel',done:'Moistened',icon:'🧻'}
+};
+var MODE_GUIDE={
+  water:['Change the water about once a week (sooner if cloudy) so the roots get oxygen.','Keep the node under water and the leaves above it.','Bright, indirect light, no harsh sun.','Move it to airy soil when roots are roughly 5–8 cm long. Keep the soil slightly moist for the first weeks.'],
+  paper:['Keep the towel damp, not dripping. Re-moisten about every 2 days.','Warmth helps a lot (around 20–25 °C). A loosely closed container or bag keeps humidity up.','Roots can take a few weeks to a couple of months – patience!','Replace the towel if it smells or turns slimy or mouldy.','Plant it in soil once the root is several cm long and a shoot starts to show. Put the root end down.']
+};
+var EVENT={water:['💧','Watered'],waterchange:['🫙','Water changed'],moisten:['🧻','Moistened towel'],fert:['🧪','Fertilized'],repot:['🪴','Repotted'],pest:['🔍','Pest check'],prune:['✂️','Pruned'],wipe:['🧽','Wiped leaves'],note:['📝','Note'],photo:['📷','Photo added'],root:['🌱','Roots appeared'],soil:['🪴','Moved to soil'],height:['📏','Height'],added:['➕','Added']};
+
+/* ---------- Daily facts ---------- */
+var FACTS=[
+ 'Monstera leaves develop their famous holes as they mature. Scientists still debate why – ideas include letting light reach lower leaves and reducing wind damage.',
+ 'The rubber in tyres and gloves comes from a different tree, Hevea brasiliensis. Your rubber tree (Ficus elastica) is a fig relative that was also tapped for latex in the 1800s.',
+ 'Angel wing begonias often have deep red undersides on their silver-spotted leaves.',
+ 'Avocado trees grown from a seed usually need many years before they could flower, and indoor ones rarely fruit.',
+ 'Plants look green because chlorophyll absorbs mostly red and blue light and reflects green.',
+ 'The white parts of a variegated leaf contain no chlorophyll and cannot photosynthesize. That is why albo plants grow slower and want extra light.',
+ 'Leaves breathe through tiny pores called stomata, mostly on the underside. Dust on leaves blocks light, so wiping them helps.',
+ 'Overwatering is one of the most common ways houseplants die: soggy soil starves roots of oxygen.',
+ 'A famous 1989 NASA study showed plants can remove some airborne chemicals in sealed chambers, but in normal homes the effect is tiny. Keep plants for the joy, not as air filters.',
+ 'The sensitive plant (Mimosa pudica) folds its leaves within seconds when touched.',
+ 'Some bamboo species can grow up to around 90 cm in a single day.',
+ 'Botanically, a banana is a berry and a strawberry is not.',
+ 'Young sunflowers follow the sun across the sky (heliotropism). Mature flowers mostly face east.',
+ 'The name "deliciosa" refers to the fruit of Monstera deliciosa, said to taste like pineapple and banana. Only fully ripe fruit is edible – unripe fruit irritates the mouth.',
+ 'In 2023, researchers recorded ultrasonic clicks from stressed tomato and tobacco plants (dehydrated or cut). Humans cannot hear them.',
+ 'A cutting needs a node – the small bump on the stem where a leaf and aerial root grow. No node, no new plant.',
+ 'Roots that grow in water ("water roots") differ from soil roots, so keep the soil lightly moist for a few weeks after potting up a cutting.',
+ 'Turn your pot a quarter turn every time you water. Plants lean toward the light, and this keeps growth even.',
+ 'Around the winter solstice, Munich only gets a little over 8 hours of daylight. That is why plants slow down in winter and need less water.',
+ 'Radiators dry out the air, and spider mites love warm, dry air. Check the undersides of leaves for fine webbing in winter.',
+ 'Terracotta pots wick moisture and dry out faster than plastic ones – handy for plants that hate wet feet.',
+ 'Lukewarm water is kinder to tropical plants than ice-cold tap water.',
+ 'Some aroids, relatives of your Monstera, can warm up their flowers well above air temperature to attract pollinators.',
+ 'In the wild, rubber trees can become huge, with aerial roots that grow down and act like extra trunks.',
+ 'Monstera adansonii is also called "Swiss cheese vine" or "five holes plant" because of its leaf holes.',
+ 'An avocado pit sprouts roots from its broader, flatter end. The pointed end faces up.',
+ 'Begonia is one of the largest plant genera, with well over 1,500 species.',
+ 'Tap water in the Munich area is fairly hard (lots of calcium). Sensitive plants like begonias may appreciate rainwater or filtered water.',
+ 'Plants lean toward light because they sense it with photoreceptors. This bending is called phototropism.',
+ 'Yellowing of a few old, lower leaves is often normal: the plant recycles nutrients and lets them go.',
+ 'A damp paper towel in a loosely closed bag works like a mini greenhouse for germinating seeds. Warmth matters as much as moisture.',
+ 'Most houseplants rest in winter. Feeding a resting plant can build up salts and burn roots, so skip fertilizer until spring.',
+ 'Aerial roots on monsteras help them climb and anchor. You can tuck them into the pot or guide them onto a moss pole.',
+ 'The finger test is a cheap and reliable moisture meter: push a finger 2–3 cm into the soil.',
+ 'Good airflow helps prevent pests and fungal disease, but keep sensitive plants like rubber trees out of cold drafts.',
+ 'A bigger pot is not always better: extra soil stays wet longer and can lead to root rot.',
+ 'Variegation is often unstable. A cutting from a green section of an albo plant may not carry the white patterns.'
+];
+
+/* ---------- Helpers ---------- */
+var KEY='leafy.v1';
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parse(s){var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]);}
+function todayStr(){return ymd(new Date());}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return ymd(d);}
+function diffDays(a,b){return Math.round((parse(a)-parse(b))/86400000);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function fmtDate(s){return parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function fmtShort(s){return parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
+function plural(n,w){return n+' '+w+(n===1?'':'s');}
+
+/* ---------- State ---------- */
+var state=load(), tab='today', sheetOpen=false, sheetMode=null, currentId=null, undoSnap=null, factOffset=0, toastTimer=null;
+
+function seed(){
+  var t=todayStr();
+  function mk(name,species,mode,notes,loc){return {id:uid(),name:name,species:species,mode:mode,added:t,lastWatered:null,lastFert:null,snooze:null,fertSnooze:null,sum:null,win:null,loc:loc||'',notes:notes||'',photos:[]};}
+  var plants=[
+    mk('Rubber tree','rubber','soil'),
+    mk('Monstera adansonii','adansonii','soil'),
+    mk('Angel wing begonia','begonia','soil'),
+    mk('Monstera albo','albo','water','Propagating cutting.'),
+    mk('Avocado seed','avocado','paper','Seed in damp paper towel, waiting for the first root.')
+  ];
+  return {v:1,plants:plants,events:plants.map(function(p){return {id:uid(),t:new Date().toISOString(),pid:p.id,type:'added',note:''};})};
+}
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.plants))return s;}}catch(e){}
+  var s2=seed();try{localStorage.setItem(KEY,JSON.stringify(s2));}catch(e){}return s2;
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));return true;}
+  catch(e){toast('Storage is full. Export a backup and remove old photos.');return false;}
+}
+function getPlant(id){return state.plants.find(function(p){return p.id===id;});}
+function logEvent(pid,type,note){state.events.unshift({id:uid(),t:new Date().toISOString(),pid:pid,type:type,note:note||''});if(state.events.length>1500)state.events.length=1500;}
+function mutate(fn,msg){undoSnap=JSON.stringify(state);fn();save();render();if(msg)toast(msg,true);}
+
+/* ---------- Care logic ---------- */
+function season(){var m=new Date().getMonth();if(m===10||m===11||m===0||m===1)return 'winter';if(m===2||m===9)return 'transition';return 'summer';}
+function seasonInfo(){
+  var s=season();
+  if(s==='winter')return {chip:'❄️ Resting season',text:'Growth is slow now, so plants use less water. Check the soil before watering and do not fertilize until spring.'};
+  if(s==='transition')return {chip:'🍂 Transition',text:'Light and growth are changing. Watering intervals are set to a middle value. Fertilizing starts in April.'};
+  return {chip:'☀️ Growing season',text:'Plants are growing actively: water more often and feed regularly.'};
+}
+function spOf(p){return SP[p.species]||SP.custom;}
+function waterInterval(p){
+  if(p.mode==='paper')return 2;
+  if(p.mode==='water')return 7;
+  var sp=spOf(p),s=Number(p.sum)||sp.sum,w=Number(p.win)||sp.win,se=season();
+  if(se==='summer')return s;if(se==='winter')return w;return Math.round((s+w)/2);
+}
+function fertActive(p){var m=new Date().getMonth();return p.mode==='soil'&&spOf(p).fert>0&&m>=3&&m<=8;}
+function tasksFor(p){
+  var out=[],base=p.lastWatered?addDays(p.lastWatered,waterInterval(p)):p.added;
+  if(p.snooze&&p.snooze>base)base=p.snooze;
+  out.push({type:'water',due:base});
+  if(fertActive(p)){
+    var f=addDays(p.lastFert||p.added,spOf(p).fert);
+    if(p.fertSnooze&&p.fertSnooze>f)f=p.fertSnooze;
+    out.push({type:'fert',due:f});
+  }
+  return out;
+}
+function statusText(due){
+  var d=diffDays(due,todayStr());
+  if(d<0)return {t:'Overdue by '+plural(-d,'day'),c:'status-over'};
+  if(d===0)return {t:'Due today',c:'status-today'};
+  if(d===1)return {t:'Tomorrow',c:''};
+  return {t:'In '+d+' days ('+fmtShort(due)+')',c:''};
+}
+function taskLabel(p,type){return type==='fert'?'Fertilize':MODES[p.mode].action;}
+function nextWater(p){return tasksFor(p)[0];}
+
+/* ---------- Rendering ---------- */
+function thumb(p,cls){
+  var last=p.photos&&p.photos.length?p.photos[p.photos.length-1].img:null;
+  return '<div class="thumb '+(cls||'')+'">'+(last?'<img alt="" src="'+last+'">':esc(spOf(p).emoji))+'</div>';
+}
+function factOfDay(){
+  var n=FACTS.length,step=7;
+  while(n%step===0)step++;
+  var now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  return FACTS[(((day*step+factOffset)%n)+n)%n];
+}
+function taskRow(x){
+  var p=x.p,t=x.t,st=statusText(t.due),over=diffDays(t.due,todayStr())<0;
+  var doneLbl=t.type==='fert'?'Fertilized':MODES[p.mode].done;
+  var skip=t.type==='fert'?'<button class="btn ghost" data-a="snooze" data-id="'+p.id+'" data-t="fert">Skip for a week</button>':'<button class="btn ghost" data-a="snooze" data-id="'+p.id+'" data-t="water">Still damp · +2 days</button>';
+  return '<div class="card task '+(over?'overdue':'today')+'">'+
+    '<div data-a="open" data-id="'+p.id+'" style="cursor:pointer">'+thumb(p)+'</div>'+
+    '<div class="grow"><div class="name" data-a="open" data-id="'+p.id+'" style="cursor:pointer">'+esc(p.name)+'</div>'+
+    '<div class="sub">'+esc(taskLabel(p,t.type))+' · <span class="'+st.c+'">'+st.t+'</span></div>'+
+    '<div class="btns"><button class="btn primary" data-a="done" data-id="'+p.id+'" data-t="'+t.type+'">'+(t.type==='fert'?'🧪':MODES[p.mode].icon)+' '+doneLbl+'</button>'+skip+'</div></div></div>';
+}
+function viewToday(){
+  var td=todayStr(),all=[];
+  state.plants.forEach(function(p){tasksFor(p).forEach(function(t){all.push({p:p,t:t});});});
+  var due=all.filter(function(x){return x.t.due<=td;}).sort(function(a,b){return a.t.due.localeCompare(b.t.due);});
+  var soon=all.filter(function(x){return x.t.type==='water'&&x.t.due>td&&x.t.due<=addDays(td,7);}).sort(function(a,b){return a.t.due.localeCompare(b.t.due);});
+  var h='<div class="card fact"><div class="lab">🌟 Plant fact of the day</div><p>'+esc(factOfDay())+'</p><button class="btn small ghost" data-a="fact">Another fact</button></div>';
+  h+='<h2>Needs attention <span class="count">'+due.length+'</span></h2>';
+  h+=due.length?due.map(taskRow).join(''):'<div class="card empty">🌿 Everyone is happy today. Nothing to do!</div>';
+  if(soon.length){
+    h+='<h2>Coming up this week</h2>';
+    h+=soon.map(function(x){var st=statusText(x.t.due);return '<div class="card mini" data-a="open" data-id="'+x.p.id+'">'+thumb(x.p)+'<div class="grow"><div class="name">'+esc(x.p.name)+'</div><div class="sub">'+esc(taskLabel(x.p,'water'))+' · '+st.t+'</div></div></div>';}).join('');
+  }
+  h+='<h2>Season tip</h2><div class="card"><div class="sub" style="font-size:.92rem">'+esc(seasonInfo().text)+' Intervals are suggestions: always check the soil with your finger first.</div></div>';
+  return h;
+}
+function viewPlants(){
+  var h='<div class="tab-top"><h2 style="margin:0">Your plants <span class="count">'+state.plants.length+'</span></h2><button class="btn primary small" data-a="add">+ Add plant</button></div>';
+  if(!state.plants.length)h+='<div class="card empty">No plants yet. Tap “Add plant”.</div>';
+  state.plants.forEach(function(p){
+    var sp=spOf(p),nw=nextWater(p),st=statusText(nw.due);
+    h+='<div class="card mini" data-a="open" data-id="'+p.id+'">'+thumb(p)+'<div class="grow"><div class="name">'+esc(p.name)+'</div>'+
+      '<div class="sub">'+esc(sp.latin||sp.name)+(p.mode!=='soil'?' · '+esc(MODES[p.mode].label):'')+'</div>'+
+      '<div class="sub">'+esc(taskLabel(p,'water'))+': <span class="'+st.c+'">'+st.t+'</span></div></div></div>';
+  });
+  return h;
+}
+function viewLog(){
+  var ev=state.events.slice(0,200),h='<h2>Care log</h2>';
+  if(!ev.length)return h+'<div class="card empty">Nothing logged yet.</div>';
+  var lastDay='';
+  ev.forEach(function(e){
+    var d=new Date(e.t),ds=ymd(d);
+    if(ds!==lastDay){h+='<div class="day">'+esc(fmtShort(ds))+'</div>';lastDay=ds;}
+    var p=getPlant(e.pid),meta=EVENT[e.type]||['•',e.type];
+    h+='<div class="card" style="padding:10px 14px"><div class="logrow" style="border:0;padding:0"><div>'+meta[0]+'</div><div><b>'+esc(p?p.name:'(deleted plant)')+'</b> · '+esc(meta[1])+(e.note?': '+esc(e.note):'')+'<div class="d">'+pad(d.getHours())+':'+pad(d.getMinutes())+'</div></div></div></div>';
+  });
+  return h;
+}
+function viewSettings(){
+  var kb=Math.round(JSON.stringify(state).length/1024);
+  return '<h2>Backup</h2><div class="card"><div class="sub" style="font-size:.9rem">Your data is stored only in this browser on this phone. If you clear browser data or switch phones, it is gone, so export a backup now and then.</div>'+
+    '<div class="btns"><button class="btn primary" data-a="export">⬇️ Export backup</button><button class="btn" data-a="import">⬆️ Import backup</button></div>'+
+    '<div class="hint">Stored data: about '+kb+' KB (browser limit is usually around 5 MB, mostly used by photos).</div></div>'+
+    '<h2>About</h2><div class="card"><div class="sub" style="font-size:.9rem">Watering intervals depend on the season (Northern Hemisphere) and your own overrides per plant. They are rules of thumb: light, pot size and room temperature change real needs.</div></div>'+
+    '<h2>Danger zone</h2><div class="card"><button class="btn danger" data-a="reset">Reset app to the starting plants</button></div>';
+}
+function render(){
+  var si=seasonInfo();
+  $('#hDate').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  $('#hSeason').textContent=si.chip;
+  ['today','plants','log','settings'].forEach(function(t){$('#n-'+t).classList.toggle('on',t===tab);});
+  var v={today:viewToday,plants:viewPlants,log:viewLog,settings:viewSettings}[tab]();
+  $('#view').innerHTML=v;
+  if(sheetOpen&&sheetMode==='detail'&&currentId){
+    var p=getPlant(currentId);
+    if(p){var sb=$('#sheet');var y=sb.scrollTop;$('#sheetBody').innerHTML=detailHtml(p);sb.scrollTop=y;}
+    else hideSheet();
+  }
+}
+
+/* ---------- Plant detail ---------- */
+function detailHtml(p){
+  var sp=spOf(p),st=tasksFor(p),h='';
+  $('#sheetTitle').textContent=sp.name;
+  h+='<div class="hero"><div data-a="photo" data-id="'+p.id+'" style="cursor:pointer" title="Add photo">'+thumb(p)+'</div><div><h3>'+esc(p.name)+'</h3><div class="sub">'+esc(sp.latin||sp.name)+'</div>'+
+     '<span class="tag">'+esc(MODES[p.mode].label)+'</span>'+(p.loc?'<span class="tag">📍 '+esc(p.loc)+'</span>':'')+'</div></div>';
+  h+='<div class="card"><div class="kv">';
+  st.forEach(function(t){var s=statusText(t.due);h+='<b>'+esc(taskLabel(p,t.type))+'</b><span class="'+s.c+'">'+s.t+'</span>';});
+  h+='<b>Interval</b><span>every '+waterInterval(p)+' days'+(p.mode==='soil'?' (now, '+season()+')':'')+'</span>';
+  if(p.lastWatered)h+='<b>Last done</b><span>'+fmtDate(p.lastWatered)+'</span>';
+  if(p.mode==='soil'&&sp.fert)h+='<b>Fertilizer</b><span>'+(fertActive(p)?'every '+sp.fert+' days':'paused until April')+'</span>';
+  h+='</div></div>';
+  /* actions */
+  h+='<h2>Actions</h2><div class="card"><div class="btns" style="margin-top:0">';
+  h+='<button class="btn primary" data-a="done" data-id="'+p.id+'" data-t="water">'+MODES[p.mode].icon+' '+MODES[p.mode].done+'</button>';
+  h+='<button class="btn ghost" data-a="snooze" data-id="'+p.id+'" data-t="water">Still damp · +2 days</button>';
+  if(p.mode==='soil'&&sp.fert)h+='<button class="btn" data-a="done" data-id="'+p.id+'" data-t="fert">🧪 Fertilized</button>';
+  if(p.mode!=='soil'){h+='<button class="btn" data-a="quick" data-id="'+p.id+'" data-q="root">🌱 Roots appeared</button><button class="btn" data-a="tosoil" data-id="'+p.id+'">🪴 Moved to soil</button>';}
+  else{['repot','pest','prune','wipe'].forEach(function(q){h+='<button class="btn" data-a="quick" data-id="'+p.id+'" data-q="'+q+'">'+EVENT[q][0]+' '+EVENT[q][1]+'</button>';});}
+  h+='<button class="btn" data-a="photo" data-id="'+p.id+'">📷 Add photo</button></div></div>';
+  /* guide */
+  if(p.mode!=='soil'&&MODE_GUIDE[p.mode]){
+    h+='<h2>'+esc(MODES[p.mode].label)+': what to do</h2><div class="card"><ul class="tips">'+MODE_GUIDE[p.mode].map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div>';
+  }
+  h+='<h2>Care guide</h2><div class="card"><div class="kv"><b>☀️ Light</b><span>'+esc(sp.light)+'</span><b>💧 Water</b><span>'+esc(sp.water)+'</span><b>💨 Humidity</b><span>'+esc(sp.humidity)+'</span><b>🌡️ Temp</b><span>'+esc(sp.temp)+'</span>'+
+     (sp.fert?'<b>🧪 Feeding</b><span>Every '+sp.fert+' days from April to September, with liquid fertilizer at half the strength on the label. None in winter.</span>':'')+
+     (sp.pets?'<b>🐾 Pets</b><span>'+esc(sp.pets)+'</span>':'')+'</div>';
+  if(sp.tips.length)h+='<ul class="tips">'+sp.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>';
+  h+='</div>';
+  /* notes */
+  if(p.notes)h+='<h2>Notes</h2><div class="card" style="white-space:pre-wrap">'+esc(p.notes)+'</div>';
+  /* growth */
+  var heights=state.events.filter(function(e){return e.pid===p.id&&e.type==='height';}).reverse();
+  h+='<h2>Growth</h2><div class="card"><div class="inline"><input id="hIn" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Height in cm"><button class="btn" data-a="height" data-id="'+p.id+'">📏 Log</button></div>';
+  if(heights.length){
+    var first=parseFloat(heights[0].note),last=parseFloat(heights[heights.length-1].note);
+    h+='<div class="hint">Latest: '+last+' cm'+(heights.length>1?' · change since first measurement: '+(last-first>=0?'+':'')+(Math.round((last-first)*10)/10)+' cm':'')+'</div>';
+  }
+  if(p.photos&&p.photos.length){
+    h+='<div class="gallery" style="margin-top:10px">'+p.photos.slice().reverse().map(function(ph,i){return '<figure><img alt="" src="'+ph.img+'" data-a="delphoto" data-id="'+p.id+'" data-i="'+(p.photos.length-1-i)+'"><figcaption>'+esc(fmtDate(ph.d))+'</figcaption></figure>';}).join('')+'</div><div class="hint">Tap a photo to delete it.</div>';
+  }
+  h+='</div>';
+  /* note */
+  h+='<h2>Add a note</h2><div class="card"><div class="inline"><input id="nIn" placeholder="e.g. new leaf unfurling"><button class="btn" data-a="note" data-id="'+p.id+'">Save</button></div></div>';
+  /* history */
+  var hist=state.events.filter(function(e){return e.pid===p.id;}).slice(0,15);
+  h+='<h2>History</h2><div class="card">'+(hist.length?hist.map(function(e){var m=EVENT[e.type]||['•',e.type],d=new Date(e.t);return '<div class="logrow"><div>'+m[0]+'</div><div>'+esc(m[1])+(e.note?': '+esc(e.note)+(e.type==='height'?' cm':''):'')+'<div class="d">'+esc(fmtDate(ymd(d)))+'</div></div></div>';}).join(''):'<div class="sub">No history yet.</div>')+'</div>';
+  h+='<div class="btns" style="margin-top:18px"><button class="btn" data-a="edit" data-id="'+p.id+'">✏️ Edit plant</button><button class="btn danger" data-a="delete" data-id="'+p.id+'">Delete</button></div>';
+  return h;
+}
+function formHtml(p){
+  var isNew=!p;p=p||{name:'',species:'rubber',mode:'soil',loc:'',notes:'',sum:'',win:'',lastWatered:''};
+  var sp=SP[p.species]||SP.custom;
+  var h='<h2>'+(isNew?'Add a plant':'Edit plant')+'</h2><form id="pf" onsubmit="return false">';
+  h+='<label>Species</label><select id="f_sp">'+SP_ORDER.map(function(k){return '<option value="'+k+'"'+(p.species===k?' selected':'')+'>'+esc(SP[k].name)+'</option>';}).join('')+'</select>';
+  h+='<label>Name / nickname</label><input id="f_name" value="'+esc(p.name)+'" placeholder="e.g. Rubber tree">';
+  h+='<label>Stage</label><select id="f_mode">'+Object.keys(MODES).map(function(k){return '<option value="'+k+'"'+(p.mode===k?' selected':'')+'>'+esc(MODES[k].label)+'</option>';}).join('')+'</select>';
+  h+='<label>Location (optional)</label><input id="f_loc" value="'+esc(p.loc)+'" placeholder="e.g. living room window">';
+  h+='<label>Last watered (leave empty = due today)</label><input id="f_lw" type="date" value="'+esc(p.lastWatered||'')+'" max="'+todayStr()+'">';
+  h+='<div class="two"><div><label>Water every … days (growing season)</label><input id="f_sum" type="number" inputmode="numeric" min="1" max="90" value="'+esc(p.sum||'')+'" placeholder="'+sp.sum+'"></div><div><label>… days (resting season)</label><input id="f_win" type="number" inputmode="numeric" min="1" max="90" value="'+esc(p.win||'')+'" placeholder="'+sp.win+'"></div></div>';
+  h+='<div class="hint">Leave empty to use the suggestion for this species. Applies to plants in soil.</div>';
+  h+='<label>Notes</label><textarea id="f_notes">'+esc(p.notes||'')+'</textarea>';
+  h+='<div class="btns"><button class="btn primary" data-a="savePlant" data-id="'+(isNew?'':p.id)+'">Save</button><button class="btn ghost" data-a="closeSheet">Cancel</button></div></form>';
+  return h;
+}
+
+/* ---------- Sheet ---------- */
+function openSheet(html,mode,id){
+  $('#sheetBody').innerHTML=html;sheetMode=mode;currentId=id||null;
+  $('#sheet').classList.add('open');$('#sheet').setAttribute('aria-hidden','false');
+  if(!sheetOpen){try{history.pushState({s:1},'');}catch(e){}sheetOpen=true;}
+  $('#sheet').scrollTop=0;
+}
+function hideSheet(){$('#sheet').classList.remove('open');$('#sheet').setAttribute('aria-hidden','true');sheetOpen=false;sheetMode=null;currentId=null;}
+function closeSheet(){if(sheetOpen){try{history.back();}catch(e){hideSheet();}}else hideSheet();}
+window.addEventListener('popstate',function(){if(sheetOpen)hideSheet();});
+
+/* ---------- Toast ---------- */
+function toast(msg,undo){
+  $('#toastMsg').textContent=msg;$('#toastUndo').style.display=undo?'':'none';
+  $('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){$('#toast').classList.remove('show');},undo?6000:3500);
+}
+
+/* ---------- Photos ---------- */
+var photoTarget=null;
+function handlePhoto(file){
+  var p=getPlant(photoTarget);if(!p||!file)return;
+  var rd=new FileReader();
+  rd.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      var max=720,sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+      c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      var data=c.toDataURL('image/jpeg',0.72);
+      p.photos=p.photos||[];p.photos.push({d:todayStr(),img:data});
+      logEvent(p.id,'photo','');
+      if(!save()){p.photos.pop();state.events.shift();return;}
+      render();toast('Photo added 📷');
+    };
+    img.onerror=function(){toast('Could not read this image.');};
+    img.src=e.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+
+/* ---------- Actions ---------- */
+var A={
+  tab:function(d){tab=d.t;render();window.scrollTo(0,0);},
+  fact:function(){factOffset+=1;render();},
+  open:function(d){var p=getPlant(d.id);if(p)openSheet(detailHtml(p),'detail',p.id);},
+  closeSheet:function(){closeSheet();},
+  done:function(d){
+    var p=getPlant(d.id);if(!p)return;
+    mutate(function(){
+      var t=todayStr();
+      if(d.t==='fert'){p.lastFert=t;p.fertSnooze=null;logEvent(p.id,'fert','');}
+      else{p.lastWatered=t;p.snooze=null;logEvent(p.id,p.mode==='water'?'waterchange':p.mode==='paper'?'moisten':'water','');}
+    },p.name+': done ✓');
+  },
+  snooze:function(d){
+    var p=getPlant(d.id);if(!p)return;
+    mutate(function(){if(d.t==='fert')p.fertSnooze=addDays(todayStr(),7);else p.snooze=addDays(todayStr(),2);},'Okay, I will remind you again later');
+  },
+  quick:function(d){var p=getPlant(d.id);if(!p)return;mutate(function(){logEvent(p.id,d.q,'');},EVENT[d.q][1]+' logged');},
+  tosoil:function(d){
+    var p=getPlant(d.id);if(!p)return;
+    mutate(function(){p.mode='soil';p.lastWatered=todayStr();p.snooze=null;p.lastFert=null;p.added=todayStr();logEvent(p.id,'soil','');},'Moved to soil 🪴 Good luck!');
+  },
+  note:function(d){var v=($('#nIn').value||'').trim();if(!v)return;var p=getPlant(d.id);mutate(function(){logEvent(p.id,'note',v);},'Note saved');},
+  height:function(d){
+    var v=parseFloat(($('#hIn').value||'').replace(',','.'));
+    if(!isFinite(v)||v<=0){toast('Enter a height in cm.');return;}
+    var p=getPlant(d.id);mutate(function(){logEvent(p.id,'height',String(Math.round(v*10)/10));},'Height logged');
+  },
+  photo:function(d){photoTarget=d.id;var i=$('#photoIn');i.value='';i.click();},
+  delphoto:function(d){
+    if(!confirm('Delete this photo?'))return;
+    var p=getPlant(d.id);mutate(function(){p.photos.splice(Number(d.i),1);},'Photo deleted');
+  },
+  add:function(){openSheet(formHtml(null),'form',null);},
+  edit:function(d){var p=getPlant(d.id);if(p)openSheet(formHtml(p),'form',p.id);},
+  savePlant:function(d){
+    var sp=$('#f_sp').value,name=($('#f_name').value||'').trim()||SP[sp].name,mode=$('#f_mode').value;
+    var sum=parseInt($('#f_sum').value,10),win=parseInt($('#f_win').value,10);
+    var lw=$('#f_lw').value||null,loc=($('#f_loc').value||'').trim(),notes=($('#f_notes').value||'').trim();
+    if(lw&&lw>todayStr())lw=todayStr();
+    var p;
+    mutate(function(){
+      if(d.id){p=getPlant(d.id);}else{p={id:uid(),added:todayStr(),lastFert:null,snooze:null,fertSnooze:null,photos:[]};state.plants.push(p);logEvent(p.id,'added','');}
+      p.species=sp;p.name=name;p.mode=mode;p.loc=loc;p.notes=notes;p.lastWatered=lw;
+      p.sum=isFinite(sum)&&sum>0?sum:null;p.win=isFinite(win)&&win>0?win:null;
+    },d.id?'Saved':'Plant added 🌱');
+    sheetMode='detail';currentId=p.id;$('#sheetBody').innerHTML=detailHtml(p);$('#sheet').scrollTop=0;
+  },
+  delete:function(d){
+    var p=getPlant(d.id);if(!p||!confirm('Delete '+p.name+' and its photos?'))return;
+    closeSheet();
+    setTimeout(function(){mutate(function(){state.plants=state.plants.filter(function(x){return x.id!==p.id;});state.events=state.events.filter(function(e){return e.pid!==p.id;});},'Deleted '+p.name);},60);
+  },
+  undo:function(){if(!undoSnap)return;state=JSON.parse(undoSnap);undoSnap=null;save();render();$('#toast').classList.remove('show');},
+  export:function(){
+    var blob=new Blob([JSON.stringify(state)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='leafy-backup-'+todayStr()+'.json';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);toast('Backup exported');
+  },
+  import:function(){var i=$('#importIn');i.value='';i.click();},
+  reset:function(){if(!confirm('Delete everything and start over with the 5 starting plants?'))return;undoSnap=null;state=seed();save();tab='today';render();toast('Reset done');}
+};
+
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;
+  var fn=A[el.dataset.a];if(fn)fn(el.dataset,el);
+});
+document.addEventListener('change',function(e){
+  if(e.target.id==='f_sp'){
+    var sp=SP[e.target.value]||SP.custom;
+    $('#f_sum').placeholder=sp.sum;$('#f_win').placeholder=sp.win;
+    var n=$('#f_name');if(!n.value||Object.keys(SP).some(function(k){return SP[k].name===n.value;}))n.value=sp.name;
+  }
+  if(e.target.id==='photoIn'&&e.target.files[0])handlePhoto(e.target.files[0]);
+  if(e.target.id==='importIn'&&e.target.files[0]){
+    var rd=new FileReader();
+    rd.onload=function(ev){
+      try{
+        var s=JSON.parse(ev.target.result);
+        if(!s||!Array.isArray(s.plants)||!Array.isArray(s.events))throw new Error('bad');
+        if(!confirm('Replace current data with this backup ('+s.plants.length+' plants)?'))return;
+        state=s;undoSnap=null;save();render();toast('Backup imported');
+      }catch(err){toast('This does not look like a Leafy backup.');}
+    };
+    rd.readAsText(e.target.files[0]);
+  }
+});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)render();});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+render();
+})();
+</script>
+</body>
+</html>
